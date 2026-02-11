@@ -8,7 +8,7 @@
         </div>
     @endif
     <div class="w-full bg-gray-200 rounded-full h-4">
-        <div class="bg-blue-500 h-4 rounded-full transition-all duration-300" 
+        <div id="progress-bar" class="bg-blue-500 h-4 rounded-full transition-all duration-300" 
              style="width: {{ min(100, $percentage) }}%"></div>
     </div>
 </div>

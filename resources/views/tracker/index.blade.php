@@ -17,7 +17,7 @@
                 </div>
                 <div class="flex items-end">
                     <button type="submit" 
-                            class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-2 rounded-lg font-medium">
+                            class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-2 rounded-lg font-medium cursor-pointer">
                         Create Session
                     </button>
                 </div>
@@ -149,13 +149,13 @@
 
             //update progress bar
             const progressPercentage = Math.min(100, (totalWorkedMinutes / targetMinutes) * 100);
-            const progressBar = document.querySelector('.bg-blue-500');
+            const progressBar = document.getElementById('progress-bar');
             if(progressBar){
                 progressBar.style.width = progressPercentage.toFixed(2) + '%';
             }
 
                 //update progress percentage text
-            const progressText = document.querySelector('.bg-blue-500').parentElement.previousElementSibling.querySelector('span:last-child');
+            const progressText = document.getElementById('progress-bar').parentElement.previousElementSibling.querySelector('span:last-child');
             if (progressText) {
                 progressText.textContent = progressPercentage.toFixed(0) + '%';
             }
