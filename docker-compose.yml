@@ -1,0 +1,159 @@
+name: work-tracker
+
+services:
+  app:
+    build:
+      context: .
+      target: app
+    image: work-tracker:app
+    container_name: work-tracker-app
+    restart: unless-stopped
+    working_dir: /var/www/html
+
+    volumes:
+      - ./:/var/www/html
+      # NOTE: named volume shadows the bind mount at this path so the
+      # image's composer-installed vendor/ isn't hidden by the host's
+      # (uncommitted / possibly empty) vendor/ dir. If you change
+      # composer.json or composer.lock, a rebuild alone will NOT refresh
+      # this volume's contents — run either:
+      #   docker compose exec app composer install
+      # or wipe and reseed it:
+      #   docker compose down -v   (or: docker volume rm work-tracker_vendor)
+      - vendor:/var/www/html/vendor
+
+    environment:
+      APP_ENV: local
+      APP_DEBUG: "true"
+      APP_URL: http://localhost:8080
+
+      DB_CONNECTION: mysql
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_DATABASE: work_tracker
+      DB_USERNAME: ${DB_USERNAME:-root}
+      DB_PASSWORD: ${DB_PASSWORD:-worktracker}
+
+      SESSION_DRIVER: database
+      CACHE_STORE: database
+      QUEUE_CONNECTION: database
+
+    healthcheck:
+      # Confirms php-fpm is actually listening on 9000, not just that the
+      # container started (entrypoint.sh runs key:generate/chmod first).
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 9000 || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 15s
+
+    depends_on:
+      db:
+        condition: service_healthy
+
+  nginx:
+    image: nginx:alpine
+    container_name: work-tracker-nginx
+    restart: unless-stopped
+
+    ports:
+      - "8080:80"
+
+    volumes:
+      - ./:/var/www/html
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+
+    depends_on:
+      app:
+        condition: service_healthy
+
+  queue:
+    image: work-tracker:app
+    container_name: work-tracker-queue
+    restart: unless-stopped
+    working_dir: /var/www/html
+
+    volumes:
+      - ./:/var/www/html
+      - vendor:/var/www/html/vendor
+
+    environment:
+      APP_ENV: local
+      APP_DEBUG: "true"
+      APP_URL: http://localhost:8080
+
+      DB_CONNECTION: mysql
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_DATABASE: work_tracker
+      DB_USERNAME: ${DB_USERNAME:-root}
+      DB_PASSWORD: ${DB_PASSWORD:-worktracker}
+
+      SESSION_DRIVER: database
+      CACHE_STORE: database
+      QUEUE_CONNECTION: database
+
+    command: php artisan queue:listen --tries=1
+
+    depends_on:
+      db:
+        condition: service_healthy
+      app:
+        condition: service_healthy
+
+  node:
+    image: node:24-alpine
+    container_name: work-tracker-node
+    restart: unless-stopped
+    working_dir: /app
+
+    volumes:
+      - ./:/app
+      - node_modules:/app/node_modules
+
+    ports:
+      - "5173:5173"
+
+    environment:
+      CHOKIDAR_USEPOLLING: "true"
+
+    command: sh -c "npm install && npm run dev"
+
+    depends_on:
+      - app
+
+  db:
+    image: mysql:8.4
+    container_name: work-tracker-db
+    restart: unless-stopped
+
+    environment:
+      MYSQL_DATABASE: work_tracker
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-worktracker}
+
+    ports:
+      - "3306:3306"
+
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "mysqladmin",
+          "ping",
+          "-h",
+          "localhost",
+          "-uroot",
+          "-p${DB_PASSWORD:-worktracker}",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+volumes:
+  mysql_data:
+  node_modules:
+  vendor:
