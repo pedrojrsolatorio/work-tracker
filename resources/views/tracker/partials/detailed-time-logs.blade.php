@@ -18,12 +18,12 @@
                         </p>
                     </div>
                     <div class="text-right">
-                        @if($log->duration_minutes)
+                        @if($log->duration_seconds)
                             <p class="text-lg font-bold text-blue-600">
-                                {{ gmdate('H:i:s', $log->duration_minutes * 60) }}
+                                {{ gmdate('H:i:s', $log->duration_seconds) }}
                             </p>
                             <p class="text-xs text-gray-500">
-                                {{ $log->duration_minutes }} minutes
+                                {{ \App\Models\WorkSession::formatSeconds($log->duration_seconds) }}
                             </p>
                         @else
                             <p class="text-sm text-green-600 font-medium">In Progress...</p>
@@ -35,13 +35,13 @@
                 @if($index < $session->timeLogs->count() - 1 && $log->end_time)
                     @php
                         $nextLog = $session->timeLogs[$index + 1];
-                        $breakDuration = $log->end_time->diffInMinutes($nextLog->start_time);
+                        $breakDuration = abs($log->start_time->diffInSeconds($nextLog->end_time));
                     @endphp
                     @if($breakDuration > 0)
                         <div class="mt-2 pt-2 border-t border-gray-200">
                             <p class="text-xs text-gray-500">
-                                ☕ Break: {{ number_format($breakDuration, 1) }} minutes 
-                                ({{ $log->end_time->format('g:i A') }} - {{ $nextLog->start_time->format('g:i A') }})
+                                ☕ Break: {{ \App\Models\WorkSession::formatSeconds($breakDuration) }}
+                                ({{ $nextLog->end_time->format('g:i A') }} - {{ $log->start_time->format('g:i A') }})
                             </p>
                         </div>
                     @endif
@@ -71,18 +71,18 @@
                 <p class="text-gray-600">Average Session Length:</p>
                 <p class="font-semibold">
                     {{ $session->timeLogs->count() > 0 
-                        ? number_format($session->worked_minutes / $session->timeLogs->count(), 0) 
-                        : 0 }} minutes
+                        ? \App\Models\WorkSession::formatSeconds($session->worked_seconds / $session->timeLogs->count()) 
+                        : '0 seconds' }}
                 </p>
             </div>
             <div>
                 <p class="text-gray-600">Total Break Time:</p>
-                <p class="font-semibold">{{ number_format($breakMinutes / 60, 1) }} hours</p>
+                <p class="font-semibold">                    {{ \App\Models\WorkSession::formatSeconds($breakSeconds) }}</p>
             </div>
             <div>
                 <p class="text-gray-600">Longest Session:</p>
                 <p class="font-semibold">
-                    {{ $session->timeLogs->max('duration_minutes') ?? 0 }} minutes
+                    {{ gmdate('H:i:s', $session->timeLogs->max('duration_seconds') ?? 0) }}
                 </p>
             </div>
         </div>

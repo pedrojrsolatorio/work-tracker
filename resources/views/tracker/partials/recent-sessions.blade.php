@@ -7,8 +7,8 @@
                 <div>
                     <p class="font-medium">{{ $recent->date->format('M j, Y') }}</p>
                     <p class="text-sm text-gray-600">
-                        {{ number_format($recent->worked_minutes / 60, 1) }}h / 
-                        {{ number_format($recent->target_minutes / 60, 1) }}h
+                        {{ \App\Models\WorkSession::formatSeconds($recent->worked_seconds) }} / 
+                        {{ \App\Models\WorkSession::formatSeconds($recent->target_seconds) }}
                     </p>
                 </div>
                 <div class="text-right">

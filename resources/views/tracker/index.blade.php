@@ -43,11 +43,11 @@
 
             {{-- Time Stats using Components --}}
             <div class="mb-6 grid grid-cols-3 gap-4">
-                <x-stat-card label="Target" :value="number_format($session->target_minutes / 60, 1) . 'h'" :detail="gmdate('H:i:s', $session->target_minutes * 60)" color="gray" />
+                <x-stat-card label="Target" :value="\App\Models\WorkSession::formatSeconds($session->target_seconds)" :detail="gmdate('H:i:s', $session->target_seconds)" color="gray" />
 
-                <x-stat-card label="Worked" :value="number_format($session->worked_minutes / 60, 1) . 'h'" :detail="gmdate('H:i:s', $session->worked_minutes * 60)" color="blue" id="worked-time-card" />
+                <x-stat-card label="Worked" :value="\App\Models\WorkSession::formatSeconds($session->worked_seconds)" :detail="gmdate('H:i:s', $session->worked_seconds)" color="blue" id="worked-time-card" />
 
-                <x-stat-card label="Remaining" :value="number_format($session->remaining_minutes / 60, 1) . 'h'" :detail="gmdate('H:i:s', $session->remaining_minutes * 60)" color="green"
+                <x-stat-card label="Remaining" :value="\App\Models\WorkSession::formatSeconds($session->remaining_seconds)" :detail="gmdate('H:i:s', $session->remaining_seconds)" color="green"
                     id="remaining-time-card" />
             </div>
 
@@ -81,8 +81,8 @@
         <script>
             //get initial value from server
             const startTime = {{ $session->current_start_time->timestamp * 1000 }};
-            const initialWorkedMinutes = {{ $session->worked_minutes }};
-            const targetMinutes = {{ $session->target_minutes }};
+            const initialWorkedSeconds = {{ $session->worked_seconds }};
+            const targetSeconds = {{ $session->target_seconds }};
 
             function formatTime(seconds) {
                 const hours = Math.floor(seconds / 3600);
@@ -93,37 +93,44 @@
                     String(secs).padStart(2, '0');
             }
 
+            function formatTimeSmart(seconds) {
+                if (seconds < 60) {
+                    return Math.round(seconds) + ' seconds';
+                } else if (seconds < 3600) {
+                    return (seconds / 60).toFixed(1) + ' minutes';
+                } else {
+                    return formatTime(seconds);
+                }
+            }
+
             function updateTimer() {
                 const now = new Date().getTime();
                 const elapsedSeconds = Math.floor((now - startTime) / 1000);
-                const elapsedMinutes = Math.floor(elapsedSeconds / 60);
 
                 //update current session timer (count up from 00:00:00)
                 document.getElementById('current-timer').textContent = formatTime(elapsedSeconds);
 
                 //calculate total worked time
-                const totalWorkedMinutes = initialWorkedMinutes + elapsedMinutes;
-                const totalWorkedSeconds = totalWorkedMinutes * 60;
+                const totalWorkedSeconds = initialWorkedSeconds + elapsedSeconds;
 
                 //update worked time display
                 const workedTimeEl = document.querySelector('#worked-time-card .text-2xl');
                 const workedTimeDetailEl = document.querySelector('#worked-time-card .text-xs');
                 if (workedTimeEl) {
-                    workedTimeEl.textContent = (totalWorkedMinutes / 60).toFixed(1) + 'h';
+                    workedTimeEl.textContent = formatTimeSmart(totalWorkedSeconds);
                 }
                 if (workedTimeDetailEl) {
                     workedTimeDetailEl.textContent = formatTime(totalWorkedSeconds);
                 }
 
                 //calculate remaining time
-                const remainingMinutes = Math.max(0, targetMinutes - totalWorkedMinutes);
-                const remainingSeconds = remainingMinutes * 60;
+                const remainingSeconds = Math.max(0, targetSeconds - totalWorkedSeconds);
 
                 //update remaining time display
                 const remainingTimeEl = document.querySelector('#remaining-time-card .text-2xl');
                 const remainingTimeDetailEl = document.querySelector('#remaining-time-card .text-xs');
                 if (remainingTimeEl) {
-                    remainingTimeEl.textContent = (remainingMinutes / 60).toFixed(1) + 'h';
+                    remainingTimeEl.textContent = formatTimeSmart(remainingSeconds);
                 }
                 if (remainingTimeDetailEl) {
                     remainingTimeDetailEl.textContent = formatTime(remainingSeconds);
@@ -133,7 +140,7 @@
                 document.getElementById('countdown-timer').textContent = formatTime(remainingSeconds);
 
                 //update progress bar
-                const progressPercentage = Math.min(100, (totalWorkedMinutes / targetMinutes) * 100);
+                const progressPercentage = Math.min(100, (totalWorkedSeconds / targetSeconds) * 100);
                 const progressBar = document.getElementById('progress-bar');
                 if (progressBar) {
                     progressBar.style.width = progressPercentage.toFixed(2) + '%';
@@ -148,13 +155,13 @@
 
                 //change countdown color when close to completion
                 const countdownElement = document.getElementById('countdown-timer');
-                if (remainingMinutes <= 30) {
+                if (remainingSeconds <= 1800) {
                     countdownElement.classList.remove('text-orange-600');
                     countdownElement.classList.add('text-red-600');
                 }
 
                 //celebrate when goal is reached
-                if (remainingMinutes === 0 && !window.goalReached) {
+                if (remainingSeconds === 0 && !window.goalReached) {
                     window.goalReached = true;
                     countdownElement.textContent = '🎉 GOAL REACHED!';
                     countdownElement.classList.add('animate-pulse');

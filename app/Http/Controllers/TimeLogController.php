@@ -63,15 +63,15 @@ class TimeLogController extends Controller
         $log = TimeLog::findOrFail($id);
         $session = $log->workSession;
 
-        //subtract the log duration from session worked minutes
-        if ($log->duration_minutes) {
-            $session->decrement('worked_minutes', $log->duration_minutes);
+        //subtract the log duration from session worked seconds
+        if ($log->duration_seconds) {
+            $session->decrement('worked_seconds', $log->duration_seconds);
         }
 
         $log->delete();
 
         //update session status if needed
-        if ($session->worked_minutes < $session->target_minutes) {
+        if ($session->worked_seconds < $session->target_seconds) {
             $session->update(['status' => 'paused']);
         }
 

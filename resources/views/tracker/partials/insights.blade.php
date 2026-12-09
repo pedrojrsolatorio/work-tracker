@@ -10,9 +10,9 @@
             <p class="text-2xl font-bold text-green-600">{{ $bestDay->date->format('M j, Y') }}</p>
             {{-- USING: getProgressPercentageAttribute() --}}
             <p class="text-lg text-gray-700">{{ $bestDay->progress_percentage }}% completed</p>
-            <p class="text-sm text-gray-600 mt-2">
-                Worked {{ number_format($bestDay->worked_minutes / 60, 1) }} hours
-            </p>
+                <p class="text-sm text-gray-600 mt-2">
+                    Worked {{ \App\Models\WorkSession::formatSeconds($bestDay->worked_seconds) }}
+                </p>
         </div>
     </div>
 
@@ -21,7 +21,7 @@
         <h3 class="text-xl font-semibold mb-4">💪 Consistency</h3>
         @php
             $recentWeek = $sessions->take(7);
-            $weeklyAvg = $recentWeek->avg('worked_minutes') / 60;
+            $weeklyAvg = $recentWeek->avg('worked_seconds') / 3600;
         @endphp
         <div class="p-4 bg-blue-50 rounded-lg">
             <p class="text-sm text-gray-600">Last 7 Days Average</p>

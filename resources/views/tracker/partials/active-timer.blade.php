@@ -7,7 +7,7 @@
         <div>
             <p class="text-sm text-gray-600 mb-2">Time Until Goal:</p>
             <p class="text-3xl font-bold text-orange-600" id="countdown-timer">
-                {{ gmdate('H:i:s', $session->remaining_minutes * 60) }}
+                {{ gmdate('H:i:s', $session->remaining_seconds) }}
             </p>
         </div>
     </div>

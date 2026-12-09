@@ -21,19 +21,19 @@
             <div>
                 <p class="text-xs text-gray-600">Total Time Worked</p>
                 <p class="text-lg font-bold text-blue-600">
-                    {{ gmdate('H:i:s', $session->worked_minutes * 60) }}
+                    {{ gmdate('H:i:s', $session->worked_seconds) }}
                 </p>
             </div>
             <div>
                 <p class="text-xs text-gray-600">Avg Session Length</p>
                 <p class="text-lg font-bold text-purple-600">
                     @php
-                        $completedLogs = $session->timeLogs->where('duration_minutes', '>', 0);
+                        $completedLogs = $session->timeLogs->where('duration_seconds', '>', 0);
                         $avgDuration = $completedLogs->count() > 0 
-                            ? $completedLogs->avg('duration_minutes') 
+                            ? $completedLogs->avg('duration_seconds') 
                             : 0;
                     @endphp
-                    {{ number_format($avgDuration, 0) }} min
+                    {{ gmdate('H:i:s', round($avgDuration)) }}
                 </p>
             </div>
         </div>

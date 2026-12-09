@@ -10,7 +10,7 @@ class TimeLog extends Model
         'work_session_id',
         'start_time',
         'end_time',
-        'duration_minutes'
+        'duration_seconds'
     ];
 
     protected $casts = [

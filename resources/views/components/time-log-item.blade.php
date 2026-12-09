@@ -15,23 +15,23 @@
         </div>
         @if($log->end_time && $nextLog)
             @php
-                $breakMinutes = $log->end_time->diffInMinutes($nextLog->start_time);
+                $breakSeconds = abs($log->start_time->diffInSeconds($nextLog->end_time));
             @endphp
-            @if($breakMinutes > 0)
+            @if($breakSeconds > 0)
                 <p class="text-xs text-gray-500 mt-1">
-                    ☕ Break: {{ number_format($breakMinutes, 1) }} min before next session
+                    ☕ Break: {{ \App\Models\WorkSession::formatSeconds($breakSeconds) }} before next session
                 </p>
             @endif
         @endif
     </div>
     <div class="flex items-center gap-3">
-        @if($log->duration_minutes)
+        @if($log->duration_seconds)
             <div class="text-right">
                 <p class="text-lg font-bold text-blue-600">
-                    {{ gmdate('H:i:s', $log->duration_minutes * 60) }}
+                    {{ gmdate('H:i:s', $log->duration_seconds) }}
                 </p>
                 <p class="text-xs text-gray-500">
-                    {{ $log->duration_minutes }} minutes
+                    {{ \App\Models\WorkSession::formatSeconds($log->duration_seconds) }}
                 </p>
             </div>
         @else

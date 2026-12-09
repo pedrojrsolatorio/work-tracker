@@ -23,15 +23,15 @@
                         <span class="text-xs text-gray-500">{{ $session->date->format('l') }}</span>
                     </td>
                     <td class="text-center py-3 px-4">
-                        {{ number_format($session->target_minutes / 60, 1) }}h
+                        {{ \App\Models\WorkSession::formatSeconds($session->target_seconds) }}
                     </td>
                     <td class="text-center py-3 px-4 font-semibold text-blue-600">
-                        {{ number_format($session->worked_minutes / 60, 1) }}h
+                        {{ \App\Models\WorkSession::formatSeconds($session->worked_seconds) }}
                     </td>
                     <td class="text-center py-3 px-4">
-                        {{-- USING: getRemainingMinutesAttribute() --}}
-                        <span class="{{ $session->remaining_minutes > 0 ? 'text-orange-600' : 'text-green-600' }}">
-                            {{ number_format($session->remaining_minutes / 60, 1) }}h
+                        {{-- USING: getRemainingSecondsAttribute() --}}
+                        <span class="{{ $session->remaining_seconds > 0 ? 'text-orange-600' : 'text-green-600' }}">
+                            {{ \App\Models\WorkSession::formatSeconds($session->remaining_seconds) }}
                         </span>
                     </td>
                     <td class="text-center py-3 px-4">

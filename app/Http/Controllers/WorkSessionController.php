@@ -42,13 +42,13 @@ class WorkSessionController extends Controller
 
         $today = now()->toDateString();
 
-        $targetMinutes = $validated['target_hours'] * 60;
+        $targetSeconds = $validated['target_hours'] * 3600;
 
         WorkSession::updateOrCreate(
             ['date' => $today],
             [
-                'target_minutes' => $targetMinutes,
-                'worked_minutes' => 0,
+                'target_seconds' => $targetSeconds,
+                'worked_seconds' => 0,
                 'status' => 'paused',
                 'current_start_time' => null
             ]
@@ -87,17 +87,14 @@ class WorkSessionController extends Controller
                 ->first();
 
             if ($currentLog) {
-                //use absolute value to ensure positive duration
-                // $duration = abs($currentLog->start_time->diffInMinutes(now()));
                 $durationSeconds = abs($currentLog->start_time->diffInSeconds(now()));
-                $duration = floor($durationSeconds / 60);
 
                 $currentLog->update([
                     'end_time' => now(),
-                    'duration_minutes' => $duration
+                    'duration_seconds' => $durationSeconds
                 ]);
 
-                $session->increment('worked_minutes', $duration);
+                $session->increment('worked_seconds', $durationSeconds);
             }
 
             $session->update([
@@ -106,7 +103,7 @@ class WorkSessionController extends Controller
             ]);
 
             //check if completed
-            if ($session->worked_minutes >= $session->target_minutes) {
+            if ($session->worked_seconds >= $session->target_seconds) {
                 $session->update(['status' => 'completed']);
             }
         }
@@ -121,7 +118,7 @@ class WorkSessionController extends Controller
 
         $session->timeLogs()->delete();
         $session->update([
-            'worked_minutes' => 0,
+            'worked_seconds' => 0,
             'status' => 'paused',
             'current_start_time' => null
         ]);
@@ -138,16 +135,16 @@ class WorkSessionController extends Controller
         $session = WorkSession::with('timeLogs')->findOrFail($id);
 
         // Calculate total break time
-        $breakMinutes = 0;
+        $breakSeconds = 0;
         $logs = $session->timeLogs;
 
         for ($i = 0; $i < $logs->count() - 1; $i++) {
             if ($logs[$i]->end_time && $logs[$i + 1]->start_time) {
-                $breakMinutes += $logs[$i]->end_time->diffInMinutes($logs[$i + 1]->start_time);
+                $breakSeconds += $logs[$i]->end_time->diffInSeconds($logs[$i + 1]->start_time);
             }
         }
 
-        return view('tracker.show', compact('session', 'breakMinutes'));
+        return view('tracker.show', compact('session', 'breakSeconds'));
     }
 
     public function stats()
@@ -157,9 +154,9 @@ class WorkSessionController extends Controller
         $stats = [
             'total_days' => $sessions->count(),
             'completed_days' => $sessions->where('status', 'completed')->count(),
-            'total_hours_worked' => round($sessions->sum('worked_minutes') / 60, 1),
+            'total_hours_worked' => round($sessions->sum('worked_seconds') / 3600, 1),
             'avg_hours_per_day' => $sessions->count() > 0
-                ? round($sessions->avg('worked_minutes') / 60, 1)
+                ? round($sessions->avg('worked_seconds') / 3600, 1)
                 : 0,
             'completion_rate' => $sessions->count() > 0
                 ? round(($sessions->where('status', 'completed')->count() / $sessions->count()) * 100, 1)
@@ -178,7 +175,7 @@ class WorkSessionController extends Controller
     }
 
     /**
-     * Update the specified resource in storage.
+     * Update the specified resource.
      */
     public function update(Request $request, $id)
     {
@@ -187,20 +184,20 @@ class WorkSessionController extends Controller
         ]);
 
         $session = WorkSession::findOrFail($id);
-        $newTargetMinutes = $request->target_hours * 60;
+        $newTargetSeconds = $request->target_hours * 3600;
 
         //warn if new target is less than already worked time
-        if ($newTargetMinutes < $session->worked_minutes) {
+        if ($newTargetSeconds < $session->worked_seconds) {
             return redirect()->route('tracker.index')
-                ->with('success', 'Target updated! Note: You\'ve already exceeded this target with' . number_format($session->worked_minutes / 60, 1) . ' hours worked.');
+                ->with('success', 'Target updated! Note: You\'ve already exceeded this target with' . number_format($session->worked_seconds / 3600, 1) . ' hours worked.');
         }
 
         $session->update([
-            'target_minutes' => $newTargetMinutes
+            'target_seconds' => $newTargetSeconds
         ]);
 
         //update status if applicable
-        if ($session->worked_minutes >= $newTargetMinutes) {
+        if ($session->worked_seconds >= $newTargetSeconds) {
             $session->update(['status' => 'completed']);
         } elseif ($session->status === 'completed') {
             $session->update(['status' => 'paused']);
@@ -211,7 +208,7 @@ class WorkSessionController extends Controller
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Remove the specified resource.
      */
     public function destroy(WorkSession $workSession)
     {

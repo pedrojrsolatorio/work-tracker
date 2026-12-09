@@ -27,26 +27,26 @@
         <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
             <x-stat-card 
                 label="Target" 
-                :value="number_format($session->target_minutes / 60, 1) . 'h'"
+                :value="\App\Models\WorkSession::formatSeconds($session->target_seconds)"
                 color="gray" 
             />
             
             <x-stat-card 
                 label="Worked" 
-                :value="number_format($session->worked_minutes / 60, 1) . 'h'"
+                :value="\App\Models\WorkSession::formatSeconds($session->worked_seconds)"
                 color="green" 
             />
             
-            {{-- USING: getRemainingMinutesAttribute() --}}
+            {{-- USING: getRemainingSecondsAttribute() --}}
             <x-stat-card 
                 label="Remaining" 
-                :value="number_format($session->remaining_minutes / 60, 1) . 'h'"
+                :value="\App\Models\WorkSession::formatSeconds($session->remaining_seconds)"
                 color="purple" 
             />
             
             <x-stat-card 
                 label="Breaks" 
-                :value="number_format($breakMinutes / 60, 1) . 'h'"
+                :value="\App\Models\WorkSession::formatSeconds($breakSeconds)"
                 color="orange" 
             />
         </div>
