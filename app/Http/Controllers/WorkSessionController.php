@@ -36,23 +36,26 @@ class WorkSessionController extends Controller
      */
     public function store(Request $request)
     {
-        $request->validate([
+        $validated = $request->validate([
             'target_hours' => 'required|decimal:0,1|min:0.5|max:24'
         ]);
 
         $today = now()->toDateString();
 
-        $session = WorkSession::updateOrCreate(
+        $targetMinutes = $validated['target_hours'] * 60;
+
+        WorkSession::updateOrCreate(
             ['date' => $today],
             [
-                'target_minutes' => $request->target_hours * 60,
+                'target_minutes' => $targetMinutes,
                 'worked_minutes' => 0,
-                'status' => 'paused'
+                'status' => 'paused',
+                'current_start_time' => null
             ]
         );
 
         return redirect()->route('tracker.index')
-            ->with('success', 'Work session created! Target: ' . $request->target_hours . ' hours');
+            ->with('success', 'Work session created! Target: ' . $validated['target_hours'] . ' hours');
     }
 
     public function start($id)
