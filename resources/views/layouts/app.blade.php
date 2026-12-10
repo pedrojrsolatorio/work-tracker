@@ -9,7 +9,7 @@
 </head>
 <body class="bg-gray-100">
     {{-- Navigation --}}
-    <nav class="bg-white shadow-md mb-8">
+    <nav class="sticky top-0 z-50 bg-white shadow-md mb-8">
        <div class="container mx-auto px-4 py-4">
          <div class="flex justify-between items-center">
             <a href="{{ route('tracker.index') }}" class="text-2xl font-bold text-gray-800">

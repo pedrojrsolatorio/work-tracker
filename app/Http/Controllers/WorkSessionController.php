@@ -132,7 +132,9 @@ class WorkSessionController extends Controller
      */
     public function show($id)
     {
-        $session = WorkSession::with('timeLogs')->findOrFail($id);
+        $session = WorkSession::with(['timeLogs' => function ($q) {
+            $q->reorder()->orderBy('start_time');
+        }])->findOrFail($id);
 
         // Calculate total break time
         $breakSeconds = 0;
