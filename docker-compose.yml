@@ -117,7 +117,7 @@ services:
     environment:
       CHOKIDAR_USEPOLLING: "true"
 
-    command: sh -c "pnpm install && pnpm run dev"
+    command: sh -c "corepack enable && corepack prepare pnpm@12.21.0 --activate && pnpm install && pnpm run dev"
 
     depends_on:
       - app

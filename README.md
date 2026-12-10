@@ -79,7 +79,7 @@ docker compose exec app php artisan queue:listen --tries=1
 docker compose exec app php artisan test
 
 # Frontend asset build (production)
-docker compose exec node npm run build
+docker compose exec node pnpm run build
 
 # Access container shells
 docker compose exec app bash      # Laravel container
@@ -115,8 +115,8 @@ docker compose up --build -d
 3. Install front-end dependencies:
 
     ```bash
-    npm install
-    npm run dev
+    pnpm install
+    pnpm run dev
     ```
 
 4. Copy `.env.example` to `.env` and configure your environment:

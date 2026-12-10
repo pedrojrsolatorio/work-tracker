@@ -4,11 +4,13 @@ WORKDIR /app
 
 COPY package.json package-lock.json ./
 
-RUN npm ci
+RUN corepack enable \
+    && corepack prepare pnpm@12.21.0 --activate \
+    && pnpm install --frozen-lockfile
 
 COPY . .
 
-RUN npm run build
+RUN pnpm run build
 
 
 FROM php:8.3-fpm-alpine AS app
